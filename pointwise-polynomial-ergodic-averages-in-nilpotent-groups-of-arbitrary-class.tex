@@ -1,0 +1,867 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\IfFileExists{cleveref.sty}{\usepackage[capitalise,nameinlink]{cleveref}}{}
+\ifdefined\cref\else
+  \def\refkindlem#1{Lemma~\ref{#1}}
+  \def\refkindthm#1{Theorem~\ref{#1}}
+  \def\refkindsec#1{Section~\ref{#1}}
+  \def\refkindeq#1{\eqref{#1}}
+  \def\kindref#1:#2\endkindref{\csname refkind#1\endcsname{#1:#2}}
+  \def\cref#1{\kindref#1\endkindref}
+\fi
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title{Pointwise polynomial ergodic averages in nilpotent groups of arbitrary class}
+\author{Joshua Paik\and Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer
+Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Research done in partnership with Axia
+(BRAG Research Partnership).}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every probability-preserving action of a nilpotent group of finite class, we prove almost everywhere convergence and a strong maximal inequality for one-parameter polynomial averages of a single function in $L^p$, $1<p\le\infty$. The group may have torsion. On a free model of class $c$, the exponential averages of sufficiently long words are bounded by an arbitrary negative power of a simultaneous rational approximation height. After $j-1$ applications of Cauchy--Schwarz, a single inverse estimate detects all length-$j$ iterated brackets. An integral reduction by the lower central series transfers the result to polynomial sequences.
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.} 37A46, 42B25, 11L15.
+
+\noindent\textit{Keywords.} Pointwise ergodic theorem, polynomial averages, nilpotent groups, exponential sums, maximal inequalities.
+
+\section{Introduction}
+Let $\Gamma$ act by invertible measure-preserving transformations on a probability space $(X,\mathcal B,\mathbb P)$. We consider the pointwise behavior of
+\begin{equation}\label{eq:avg}
+ A_N f(x)=\frac1N\sum_{n=1}^N f(g(n)^{-1}x)
+\end{equation}
+when $g$ is polynomial and $\Gamma$ is nilpotent. The distinction between a norm limit and a pointwise limit is important here. Even for a single function the polynomial path may visit a sparse subset of the acting group, so a bound for averages over balls does not directly control \cref{eq:avg}.
+
+The problem has the following history. Furstenberg, Bergelson and Leibman asked a pointwise question about polynomial averages of nilpotent actions~\cite{BL,IMMSinv}, and \cref{eq:avg} is its single-function case. Bourgain treated integer actions~\cite{B89}. Ionescu, Magyar, Mirek and Szarek treated step two, that is, groups of class two~\cite{IMMSinv}. Paik and Shmalo treated class three~\cite[Theorem~1]{PS}. The proof in class three evaluates a multilinear logarithm on triple brackets and collects group words through length three. Neither calculation gives the corresponding identity in unbounded length.
+
+Here we treat every class. Our main observation is that the multilinear logarithm acts as the identity on every homogeneous Lie tensor (\cref{lem:log}). This lets one read all the frequencies of one length from one block of variables after differencing, in every fixed class.
+
+\begin{theorem}\label{thm:main}
+Suppose $\Gamma$ is nilpotent and $g:\mathbb Z\to\Gamma$ is a polynomial sequence. For every $1<p\le\infty$ and $f\in L^p(X)$ the averages in \cref{eq:avg} converge almost everywhere, and
+\[
+ \left\|\sup_{N\ge1}|A_N f|\right\|_{L^p(X)}
+ \le C_{p,g}\|f\|_{L^p(X)} .
+\]
+The constant can be chosen independently of the action. For $1<p<\infty$ the same conclusions hold on any measure space.
+\end{theorem}
+
+In other words, sample a function along a polynomial path in a nilpotent group of measure-preserving maps and average the first $N$ samples. As $N$ grows the averages approach a limit at almost every point, and the $L^p$ norm of the largest of them is at most a constant times the $L^p$ norm of the function.
+
+By a polynomial sequence we mean a finite ordered product $\prod_i g_i^{P_i(n)}$ with $g_i\in\Gamma$ and integer-valued polynomials $P_i$. Equivalently, $\partial^u g$ is identically the identity for some $u\ge1$, where $\partial g(n)=g(n+1)g(n)^{-1}$. We prove the equivalence by induction on the class in \cref{sec:lift}. The theorem allows torsion. It applies also with $g(n)$ in place of $g(n)^{-1}$, by reversing the factors and negating the exponents.
+
+The analytic argument follows Paik and Shmalo~\cite[Sections~2--7]{PS}. We include the details, retaining their notation and portions of their exposition, to specify the estimates for arbitrary class. The use of an auxiliary finite residue space is related to the method of Tao~\cite{Tao}. No pointwise theorem for a smaller class is used as an input.
+
+The proof has two stages, followed by an algebraic reduction.
+
+The first stage is an estimate for exponential averages. In \cref{sec:scalar} we prove \cref{thm:height}, which controls ordinary Fourier coefficients of long words in a lattice of logarithmic coordinates. Both small denominator complete sums and large-scale real oscillatory integrals follow by limits. In \cref{sec:approx} coordinate Fourier inversion gives a local approximation for a high convolution power.
+
+The second stage turns this approximation into operator bounds. We use the approximation only on operators of the form $T^*T$, where the norm can be estimated by taking powers (\cref{sec:errors}). The approximating kernels factor pointwise into a smooth spatial part and a periodic part, and \cref{sec:transfer} shows how to bound such a product. For a geometric scale index $j$, we need a maximal bound before the full period is small compared with the spatial radius. On this finite range, signed sums of increments require only fixed moments of the residue variables. At later scales the full period fits and one can transfer the supremum itself. These bounds are in \cref{sec:scales}, and \cref{sec:model} deduces the theorem on the lattice.
+
+The algebraic reduction to the lattice is in \cref{sec:lift}.
+
+We write $U\ll V$ when $U\le C V$ for a constant depending on fixed model parameters, and $U\asymp V$ for two such inequalities. In particular dependence on the class bound $c$ is usually suppressed. All groups used for discrete convolution have counting measure unless a probability normalization is specified.
+
+\section{The integral model and a height estimate}\label{sec:scalar}
+
+This section builds the model group and proves the estimate for exponential averages on which the rest of the paper depends. The model is a group law on $\mathbb Z^b$ with integer polynomial coordinates, made from the brackets of $d$ letters through length $c$. The estimate, \cref{thm:height}, says that the exponential average of a long word in this group is small unless the frequency is close to a rational point of small denominator. Its proof finds the top length at which the frequency is far from such points and treats that length by differencing (\cref{lem:top}). The differencing works in every class because the multilinear part of the logarithm fixes every Lie tensor (\cref{lem:log}).
+
+Fix the class bound $c\ge1$ and the number $d\ge1$ of letters. We first work in the tensor algebra on $e_1,\ldots,e_d$ over $\mathbb Q$ with bracket $[a,b]=ab-ba$. The length of a word is its number of letters. Write $\mathcal L_d$ for the integral span through length $c$ of the bracket monomials in the letters, with higher lengths discarded.
+
+\begin{lemma}\label{lem:basis}
+There is a basis of $\mathcal L_d$ consisting of bracket monomials, homogeneous in the multiplicity of every letter. Its spanning identities hold in every Lie ring for monomials of length at most $c$. Each basis element is an integral linear combination of right-nested brackets of letters of the same multiplicities.
+\end{lemma}
+\begin{proof}
+The basis is built by eliminating one letter at a time. Start with the given alphabet of degree-one letters. At each step take a letter $x$ of least degree in the current alphabet, keep $x$ as a basis element, and replace the alphabet by the symbols
+\[
+ y_k=(\operatorname{ad}x)^k y,\qquad y\ne x,\quad k\ge0,\quad
+ k\deg x+\deg y\le c,
+ \qquad \operatorname{ad}x(y)=[x,y].
+\]
+Degree here means length in the original letters.
+
+We first check that nothing is lost in a step. Every old Lie monomial through degree $c$ lies in the span of $x$ and the Lie monomials on the new alphabet. Indeed the latter span is closed under bracketing with $x$ in the permitted degrees by the derivation identity and $[x,y_k]=y_{k+1}$. Together with $x$ it contains the old generators and is closed under brackets through degree $c$. This argument only uses Lie ring identities.
+
+Next we check independence. The new associative words through degree $c$ are linearly independent in the old tensor algebra. To see this, order the old symbols with $x$ greatest. The lexicographically greatest word of $y_k$ is $x^k y$ with coefficient one, by expansion, all words having the same number of old symbols. Thus the greatest words of products concatenate. They are distinct, since one cuts immediately after each symbol other than $x$. None equals $x$ itself and no nonempty product has a pure $x$ term. It follows inductively that independence in the new alphabet gives independence also together with the retained elements.
+
+Each step removes one symbol of the least degree and creates additional symbols only of strictly higher degree. The finite procedure degree by degree preserves multihomogeneity.
+
+Finally $\operatorname{ad}[u,v]=\operatorname{ad}u\operatorname{ad}v-\operatorname{ad}v\operatorname{ad}u$ by Jacobi. Expand the left input of a bracket this way into operators of single letters and apply induction to the right input. This gives the last assertion.
+\end{proof}
+
+\subsection{Logarithms and integral coordinates}
+We give two facts about logarithms. We work first in formal series by length, so coproducts are taken before truncation.
+
+The first fact is that a homogeneous primitive element is a Lie polynomial. Use the algebra homomorphism $\Delta$ determined by $\Delta a=a\otimes1+1\otimes a$ on letters. Call $P$ primitive if it satisfies the same identity. Brackets of primitives are primitive. Conversely, a homogeneous primitive of positive length $j$ is a rational Lie polynomial. Indeed let $S$ reverse each word with sign $(-1)^{\text{length}}$, let $Y$ multiply each word by its length and let $\mathrm m$ concatenate. For $D=\mathrm m(S\otimes Y)\Delta$ one has
+\[
+ D(a)=a,\qquad D(wa)=[D(w),a]\quad(w\text{ a nonempty word}).
+\]
+To see this, put $J=\mathrm m(S\otimes\mathrm{id})\Delta$. Expanding the last letter gives $J(wa)=-aJ(w)+J(w)a$, so $J$ vanishes on positive lengths since $J(1)=1$. The corresponding computation for $D(wa)$ gives $-aD(w)+D(w)a+J(w)a$, and the last term is zero. So $D$ sends every word to a bracket of letters. For primitive $P$ one gets $D(P)=jP$, as desired. The calculation works over $\mathbb R$ as well.
+
+The second fact is that the logarithm of a product of exponentials is primitive. If $B$ is a product of exponentials of positive-length primitive series, then $\Delta B=(B\otimes1)(1\otimes B)$. The two factors commute, so $\log B$ is primitive.
+
+We now define the group. By these two facts, in two formal letters the homogeneous terms of $\log(\exp X\exp Y)$ through length $c$ have rational bracket expressions. Choose such expressions. Choose once for this class an integer $\kappa=\kappa(c)\ge1$ divisible by all their denominators. In the basis of \cref{lem:basis} set $b=\operatorname{rank}\mathcal L_d$ and define on $G=\mathbb Z^b$ the product
+\begin{equation}\label{eq:bch}
+ X\cdot Y=\kappa^{-1}\log\big(\exp(\kappa X)\exp(\kappa Y)\big)
+ \quad\text{through length }c.
+\end{equation}
+A bracket of $k\ge2$ inputs carries the factor $\kappa^{k-1}$. Thus the coordinate polynomials are integral by \cref{lem:basis}. The map $X\mapsto\exp(\kappa X)$ in the truncated algebra gives associativity, identity $0$ and inverse $-X$. In length $j$ the output is the sum of the two length-$j$ inputs plus a polynomial of lower lengths.
+
+Besides its length, each coordinate has a weight. Give $e_i$ weight $i$ and add weights in brackets. Denote the weights of basis elements by $w_l$ and set $Q=\sum_l w_l$. Each output is homogeneous of its weight and also of its length when coordinates are assigned their respective lengths.
+
+The next lemma is the algebraic fact that makes the argument work in every class.
+
+\begin{lemma}\label{lem:log}
+For a word $a_1\cdots a_j$ of letters define the linear map
+\[
+ \Pi_j(a_1\cdots a_j)=[t_1\cdots t_j]\log\Big(\prod_{i=1}^j\exp(t_i a_i)\Big),
+\]
+with commuting scalars $t_i$. Its image lies in the length-$j$ Lie space and it fixes every Lie tensor of length $j$.
+\end{lemma}
+\begin{proof}
+Its image is Lie by the primitive logarithm argument.
+
+For the second claim, expand the logarithm in powers of the product minus one. The term from power $k$ in the logarithm has coefficient $(-1)^{k-1}/k$ times the sum obtained by assigning the positions onto $k$ ordered nonempty boxes and concatenating their contents in box order, preserving order within each box. This follows by taking one copy of each variable among the $k$ factors of the product minus one. Equivalently the sum is the $k$-fold coproduct (each letter assigned to one factor), followed by deleting terms with any empty factor, then multiplying. On a primitive tensor the coproduct has only one occupied factor in each summand. Hence only $k=1$ contributes, with coefficient one.
+\end{proof}
+
+\subsection{The word estimate}
+We now state the main estimate of this section. Use the ordered group product $P(n)=\prod_{i=1}^d(n^i e_i)$ and, for arbitrary signs $\sigma_a\in\{-1,1\}$, write
+\[
+ W(n)=\prod_{a=1}^m P(n_a)^{\sigma_a},\qquad [N]=\{1,\ldots,N\}.
+\]
+Each coordinate $W_l$ is a homogeneous polynomial of degree $w_l$ with integer coefficients.
+We put $e(t)=\exp(2\pi\mathrm{i}t)$, use $\|\cdot\|_{\mathrm T}$ for distance to the nearest integer, and denote normalized averages by $\mathbb E$.
+
+The height of a frequency measures how far it is from rational points of small denominator. For $\xi\in(\mathbb R/\mathbb Z)^b$ and a set $J$ of coordinates define
+\[
+ H_J=\min_{q\ge1,\ a\in\mathbb Z^J}
+ \left(q+\max_{l\in J}N^{w_l}\|\xi_l-a_l/q\|_{\mathrm T}\right),
+ \qquad H_\emptyset=1.
+\]
+Here $q$ ranges over integers. Denote the height on all coordinates by $H$, and that on length $j$ by $h_j$.
+
+\begin{theorem}\label{thm:height}
+For every $A>0$, if $m\ge m_0(A,c,d)$, then
+\[
+ \left|\mathbb E_{n\in[N]^m} e(\xi\cdot W(n))\right|\ll_{m,c,d,A} H^{-A}
+\]
+uniformly in the signs, $N$ and $\xi$.
+\end{theorem}
+
+The proof takes the rest of this section. It needs an inverse estimate for polynomial phases (\cref{lem:inverse}) and an estimate for the top length (\cref{lem:top}).
+
+\subsection{A quantitative inverse estimate}
+
+The inverse estimate says that a polynomial phase with a large exponential average has all its nonconstant coefficients close to rationals with one small common denominator.
+
+\begin{lemma}\label{lem:inverse}
+Let $U(x)=\sum_\alpha u_\alpha x^\alpha$ have degree at most $D$ in $v$ variables.
+Suppose $0<\rho,\eta\le1$, $\rho N\le M_i\le N$, and the modulus of the average of $e(U)$ over $\prod_i[M_i]$ is at least $\eta$.
+Then some $1\le q\le C(\eta\rho)^{-C}$ satisfies
+\[
+ \|q u_\alpha\|_{\mathrm T}\le C(\eta\rho)^{-C} N^{-|\alpha|}\qquad(0<|\alpha|\le D).
+\]
+The constants depend only on $D,v$.
+\end{lemma}
+\begin{proof}
+Differencing in one variable lowers the degree. A recurrence estimate then recovers the coefficients of degree at least two from those of the differences, and the linear coefficients are treated last.
+
+We may suppose $N$ exceeds any fixed power of $(\eta\rho)^{-1}$ times a fixed constant as needed in the proof.
+Otherwise $q=1$ suffices after increasing $C$. We induct on $D$.
+The linear case is geometric summation in each coordinate, and degree zero is vacuous.
+Here $c_0$ denotes a sufficiently small positive constant and $C$ a sufficiently large one, allowed to vary.
+
+\emph{The recurrence estimate.} We use an elementary recurrence estimate. If $\|h\theta\|_{\mathrm T}\le\epsilon$ for at least $\lambda N$ integers $h\in[N]$, where $\epsilon\le c_0\lambda$ and $N\ge C\lambda^{-2}$, then some $1\le u\le2/\lambda$ has
+$\|u\theta\|_{\mathrm T}\le C\epsilon/(\lambda^2 N)$.
+To prove it, call such an $h$ a hit. Two consecutive hits with small separation give such a $u$ with $t=\|u\theta\|_{\mathrm T}\le2\epsilon$ initially.
+If $t>0$, on each progression modulo $u$ a lift of the rotation takes steps of size $t$ up to sign, hence there are at most $(Nt/u+3)(2\epsilon/t+1)$ hits there.
+It follows that $\lambda N\le 4N\epsilon+3u+6u\epsilon/t$, since $t\le2\epsilon$. The first two terms can be absorbed by the hypotheses on $\epsilon,N$, giving the estimate. The case $t=0$ is immediate.
+
+\emph{Differencing.} Fix $i$. The mean square of the $i$-line averages is at least $\eta^2$.
+Expanding, there are at least $c_0\eta^2 M_i$ positive shifts $h$ with
+$M_i-h\ge c_0\eta^2 M_i$ for which the phase $U(x+h e_i)-U(x)$ has exponential average of modulus at least $c_0\eta^2$ on the overlap.
+Indeed the diagonal costs $1/M_i$, the two signs give conjugate terms with weight $(M_i-h)/M_i^2$, and shifts with too short an overlap or too small an average cost at most $4c_0\eta^2$.
+The overlap is an initial rectangle. Apply induction and pigeonhole the denominator.
+For at least $\lambda N$ shifts, $\lambda\ge c_0(\eta\rho)^C$, a common $q_i\le C(\eta\rho)^{-C}$ works for every nonconstant difference coefficient
+\[
+ \sum_{l\ge1}\binom{\alpha_i+l}{l}h^l u_{\alpha+l e_i},\qquad 1\le|\alpha|\le D-1 .
+\]
+
+\emph{Coefficients of degree at least two.} Descend through degrees $k=D,\ldots,2$.
+To treat $u_\beta$ with $|\beta|=k$, take $i$ with $\beta_i>0$ and $\alpha=\beta-e_i$.
+Multiply the difference coefficient by $q_i$ and by a common denominator for the degrees above $k$ already treated.
+Each term with $l\ge2$ then has distance at most $C(\eta\rho)^{-C} N^{-|\alpha|}$ from an integer, since $h\le N$.
+The same holds for $h\beta_i u_\beta$ times the denominators.
+The recurrence estimate gives the extra factor $N^{-1}$ with another denominator at most $C(\eta\rho)^{-C}$.
+Here $|\alpha|\ge1$, so the recurrence hypotheses hold for $N$ sufficiently large as specified at the start. Include the integer $\beta_i$ in the new denominator. Taking products over the bounded number of coefficients yields one denominator $q$ for all degrees at least two.
+
+\emph{Linear coefficients.} The part of degree at least two is now a polynomial with coefficients in $q^{-1}\mathbb Z$ plus an error with coefficients $O((\eta\rho)^{-C}N^{-|\alpha|})$.
+On an $i$-line split into progressions modulo $q$. The rational part is constant modulo one there and the exponential of the error has variation $O((\eta\rho)^{-C})$, by integrating its first derivative on the line.
+Geometric summation and summation by parts bound the absolute normalized line average by
+$C(\eta\rho)^{-C}/(N\|q u_{e_i}\|_{\mathrm T})$, with the usual infinite bound for zero denominator. Some line has average of modulus at least $\eta$, as required.
+\end{proof}
+
+\subsection{Extracting the top length}
+
+The next lemma bounds the exponential average when the top length of the frequency has large height. The idea is to group the variables into blocks of $j$ and to difference in the first $j-1$ variables of each block. The phase of each block then has coefficients equal, up to sign and a fixed integer factor, to the values of the top frequency on right-nested brackets. The inverse estimate applies to each block, and the bounds for the blocks multiply.
+
+\begin{lemma}\label{lem:top}
+Suppose only lengths at most $j$ occur in the frequency, $2\le j\le c$.
+Allow in the exponential average of \cref{thm:height} additional factors
+$\prod_a {\bf1}_{n_a\le L_a}e(t_a n_a)$ with arbitrary real $t_a$ and $L_a\in[0,N]$, keeping normalization $N^{-m}$.
+Its modulus is at most
+\[
+ C_{m,d} h_j^{C_d-c_d m}
+\]
+for some $c_d>0$ and $C_d$ depending only on $c,d$ and independent of $m$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1. The top functional.} Put $v(n)=\sum_{i=1}^d n^i e_i$.
+A monomial in length at most $j$ involves at most $j$ slots.
+The terms involving exactly $j$ prescribed slots in increasing order are obtained by applying a functional $F_j$ to the tensor of their signed horizontal vectors $\sigma_a v(n_a)$.
+With real representatives of the length-$j$ part $\xi_j$, this functional is
+\[
+ F_j(T)=\kappa^{j-1}\xi_j(\Pi_j T).
+\]
+Indeed each of the $j$ selected slots must supply exactly one letter, the first-order term of its exponential product, since each other term would increase the length. The first-order term is $\kappa\sigma_a v(n_a)$, and the logarithm is divided by $\kappa$. In particular, by \cref{lem:log}, $F_j$ restricts to $\kappa^{j-1}\xi_j$ on Lie tensors.
+
+\emph{Step 2. Differencing.} The case $m<j$ follows by increasing $C_d$. Take $r=\lfloor m/j\rfloor$ consecutive blocks of $j$ slots, fixing any leftover slots. Color each block by positions $1,\ldots,j$ and call the last variable in block $i$ by $x_i$.
+For each of the first $j-1$ colors in turn take that color's average innermost, apply Cauchy--Schwarz in all other variables, and expand the absolute square of the inner average with two independent copies of that color.
+Indeed, for variables $u$ of that color and remaining variables $v'$ this uses
+\[
+ |\mathbb E_{u,v'} b(v')a(u)e(P(u,v'))|^2
+ \le \mathbb E_{v',u,u'} a(u)\overline{a(u')}e(P(u,v')-P(u',v'))
+\]
+when $|b|\le1$. Thus outside weights of modulus at most one can be discarded at each step. In particular all $x_i$ weights disappear at the first step.
+The resulting bound for the $2^{j-1}$-th power involves mixed differences in the first $j-1$ colors.
+Any surviving term containing some $x_i$ must also contain every duplicated color, hence comes from exactly $j$ distinct slots. Thus the phase is a sum of separate $x_i$ phases plus terms independent of all $x_i$.
+
+\emph{Step 3. A formula for the phase.} Introduce commuting markers $z_l$ with $z_l^2=0$, $1\le l<j$.
+For the two copies of slot $(a,l)$ set
+$A_{a,l}=\sigma_{a,l}(v(n_{a,l})-v(n'_{a,l}))$ and put
+\[
+ R_i=\prod_{a\le i}\prod_{l<j}(1+z_l A_{a,l}),\qquad T=R_r .
+\]
+Products in the marked tensor algebra follow slot order. The phase depending on $x_i$ is
+\begin{equation}\label{eq:mark}
+ U_i(x_i)=\sigma_{i,j} F_j\big([z_1\cdots z_{j-1}]\,R_i v(x_i) R_i^{-1} T\big).
+\end{equation}
+In fact $R_i^{-1}T$ is the suffix, and marker extraction takes one difference vector in each duplicated color, exactly the expansion of the mixed difference. Fixed leftover slots cannot contribute here.
+Taking absolute values after averaging in all $x_i$ gives the bound
+$\mathbb E_{n,n'}\prod_i |\mathbb E_{x_i}e(U_i(x_i))|$ for the stated power.
+
+\emph{Step 4. Freezing the future blocks.} Only $T$ uses future blocks in the $i$-th factor. We replace $T$ by a record that takes few values.
+Put $h=h_j$ and choose lifts $\xi_j=a/q+\beta$ with $q\le h$ and $|\beta_l|\le h N^{-w_l}$.
+Separate the two corresponding functionals in \cref{eq:mark}.
+Each nonconstant component of $T$ indexed by a marker subset and a tensor word of weight $w$ is an integer of size $O_{m,d}(N^w)$.
+Let $D_0$ be a common denominator for the entries of $\kappa^{j-1}\Pi_j$ from tensor words to the chosen Lie basis. Record each such component of $T$ modulo $D_0q$ and its value divided by $N^w$ rounded to a mesh $h^{-3}$.
+Retain the constant $1$ exactly. There are at most $C_{m,d} h^{C_d}$ possible records, since their dimension is independent of $m$.
+
+The record determines the phase up to a small error. The same size bound $O_{m,d}(N^w)$ applies to coefficients of $R_i$ and $R_i^{-1}$ by expanding their products. Use the residues for the rational part in \cref{eq:mark}, which is exact modulo integers since $R_i^{-1}$ has integral coefficients.
+Use the rescaled mesh values for the real part. Each error $O(N^w h^{-3})$ in a word of weight $w$ is multiplied, in a coordinate of weight $w_l$, by $O_{m,d}(N^{w_l-w}hN^{-w_l})$ including the frequency. This bounds the phase error by $C_{m,d}h^{-2}$.
+Denoting the resulting polynomials with record $b'$ by $U_{i,b'}$, we may drop the condition that a record came from the variables and bound the last expectation by
+\[
+ \sum_{b'}\mathbb E_{n,n'}\prod_i
+ \left(|\mathbb E_{x_i}e(U_{i,b'}(x_i))|+C_{m,d}h^{-2}\right).
+\]
+The additive error here stays inside each factor.
+
+\emph{Step 5. The coefficients of the fresh variables.} Fix the record and past blocks. Call the variables of the current block fresh. For $1\le u_l\le d$ the coefficient involving all the fresh unprimed variables with exponents $u_1,\ldots,u_j$ equals
+\[
+ \pm\kappa^{j-1}\xi_j([e_{u_1},[\cdots,[e_{u_{j-1}},e_{u_j}]\cdots]]) ,
+\]
+using the ordinary bracket when $j=2$. In fact all markers must be used by the current block in the conjugation.
+Apply $(1+z A)X(1-z A)=X+z[A,X]$ successively. Both frozen versions of $T$ contribute only their constant component, as does the earlier prefix.
+
+\emph{Step 6. The inverse estimate on one block.} Condition also on the fresh primed variables.
+Write $x=x_i$. By Cauchy--Schwarz the square of the average over the other fresh variables of $|\mathbb E_x e(U_{i,b'}(x))|$ is bounded by the average over those variables and $x,x'$ of
+$e(U_{i,b'}(x)-U_{i,b'}(x'))$.
+Fix $x'$ and apply \cref{lem:inverse} to the $j$ variables including $x$.
+All the indicated coefficients survive, since each contains $x$ to a positive power. The polynomial has degree at most $jd$. If the absolute average is at least $\eta$, a single integer $1\le q'\le C\eta^{-C}$ satisfies
+\[
+ \|q'\kappa^{j-1}\xi_j([e_{u_1},[\cdots,[e_{u_{j-1}},e_{u_j}]\cdots]])\|_{\mathrm T}
+ \le C\eta^{-C}N^{-(u_1+\cdots+u_j)}
+\]
+for every tuple. By \cref{lem:basis} this bounds $\|q'\kappa^{j-1}\xi_l\|_{\mathrm T}$ by $C'\eta^{-C}N^{-w_l}$ for every length-$j$ coordinate, using only fixed integer combinations with that weight. Thus $h\le C'\eta^{-C'}$, using denominator $q'\kappa^{j-1}$. Empty lengths have height one.
+
+\emph{Step 7. Conclusion.} Taking the square root after averaging over $x'$ and including the error inside each factor gives a conditional bound $C_{m,d}h^{-c_d}$ with $c_d>0$ independent of $m$. For a fixed record, all preceding factors are independent of the fresh variables, so integrating from the last block to the first gives the $r$-th power of this bound. Sum over records and take the $2^{j-1}$-th root, adjusting $c_d,C_d$ over the finitely many lengths.
+\end{proof}
+
+\subsection{Proof of the height estimate}
+
+We can now prove \cref{thm:height}. The proof chooses a length $j$ whose height is large and such that all higher lengths have much smaller height. The higher lengths are then removed at small cost, and \cref{lem:top}, or the length-one estimate when $j=1$, applies to what is left.
+
+\begin{proof}[Proof of \cref{thm:height}]
+\emph{Length one.} For length one alone the average with prefix cutoffs and twists of denominator dividing $q$ factors into single sums.
+A single sum of normalized modulus at least $\eta$ has prefix length at least $\eta N$.
+By \cref{lem:inverse}, multiplying its denominator by $q$ to remove the twist, we obtain $h_1\le C q\eta^{-C}$.
+Thus the product is bounded by $C_{m,d}(q/h_1)^{c_d m}$.
+
+\emph{Choice of the length.} Let $h_*=\max_{1\le j\le c}h_j$, so $h_*\le H\le2h_*^c$ by multiplying denominators.
+For $0<\tau<1$ take the largest $j$ with $h_j\ge h_*^{\tau^{j-1}}$. Such a $j$ exists at least at a maximizing index.
+Each higher $h_l$ is at most $h_j^\tau$.
+
+\emph{Removing the higher lengths.} Separate each higher frequency into its rational part and error as above.
+The rational exponential is periodic in each variable modulo the product $q$ of the chosen higher denominators, $q\le h_j^{(c-1)\tau}$.
+Its Fourier series on $(\mathbb Z/q)^m$ costs at most $q^m$ in absolute coefficient sum and introduces twists of denominator dividing $q$.
+
+In variables $t_i=n_i/N$ the remaining higher exponential is $e(U(t))$ with coefficients of $U$ bounded by $C_{m,d} h_j^\tau$.
+The derivatives of $e(U)$ in any subset $I$ of distinct variables are bounded by $C_{m,d}h_j^{\tau |I|}$ on the unit cube by the chain rule.
+Expand by the fundamental theorem of calculus from $t_i$ to $1$ in every variable.
+In each term with differentiated set $I$, the integration variables $s_i$ for $i\in I$ impose only $n_i\le N s_i$, and the derivative is evaluated at $s_i$ in those coordinates and at $1$ elsewhere. This bounds the average by $C_{m,d} h_j^{\tau m}$ times the supremum of the corresponding absolute prefix averages, in addition to the rational cost.
+
+\emph{Conclusion.} Using \cref{lem:top} or the length-one estimate gives
+$C_{m,d}h_j^{C_d-c_d m+C'_d\tau m}$ after adjusting constants.
+Choose $\tau$ with $C'_d\tau<c_d/2$ and then $m$ large enough that $(c_d m/2-C_d)\tau^{c-1}\ge cA$. Now $h_j\ge h_*^{\tau^{c-1}}$ gives the assertion.
+\end{proof}
+
+We record two limiting cases of \cref{thm:height} for the next section.
+At an exact rational frequency of denominator $q$, take $N$ through multiples of $q$ tending to infinity. The exponential average is independent of $N$ and $H$ tends to $q$ by finite separation of rationals of smaller denominator.
+At $\xi_l=N^{-w_l}\lambda_l$ with $\lambda$ fixed, homogeneity gives a Riemann sum for the continuous average over $[0,1]^m$ and $H$ tends to $1+\max_l|\lambda_l|$.
+Indeed only bounded denominators need be considered and the rational zero is isolated among them.
+
+\section{Approximation on congruence classes}\label{sec:approx}
+
+This section turns the height estimate into a description of a high convolution power $\nu_N$ of the averaging measure. \cref{lem:local} shows that $\nu_N$ is close in $\ell^1$ to a fixed profile dilated to scale $N$ times a sum of characters of small denominator. We then define the two factors used in the rest of the proof. The smooth kernels $K_{N,R}$ live on the lattice. The periodic factors $C_s$ live on a finite quotient and keep only the characters whose denominators involve few large primes.
+
+\subsection{The model group and the averaging measures}
+
+Write $|x|=\max_l |x_l|^{1/w_l}$, $\delta_t x=(t^{w_l}x_l)_l$.
+The same product defines a real group, with determinant one for both translations by triangularity.
+Homogeneity and compactness give $|xy|\le C(|x|+|y|)$ and $|x^{-1}|=|x|$.
+Lattice balls of radius $t\ge1$ have size comparable to $t^Q$.
+
+Use counting measure on $G$ and probability measure on $G_q=G/q\mathbb Z^b$, with quotient taken in the group law.
+The latter is well defined since coordinate reduction respects the integral polynomials for multiplication and inversion, and reduction modulo coprime integers gives a direct product.
+Convolution has kernel $K(xy^{-1})$ and $K^*(x)=\overline{K(x^{-1})}$.
+Write $\mu_N=N^{-1}\sum_{n=1}^N\delta_{P(n)}$, where a subscript that is a point denotes a unit atom. Thus $K*f(x)=\sum_y K(xy^{-1})f(y)$ on $G$, with the sum replaced by an expectation on $G_q$.
+Let $\mu^{(q)}$ be the probability density of $P(n)$ for uniform $n\bmod q$.
+These densities project consistently.
+
+\subsection{The local approximation}
+
+Fix an integer $r$ large enough for \cref{thm:height} with $m=2r$ and $A>10(b+Q+1)$.
+Put $\nu_N=(\mu_N^**\mu_N)^{*r}$ and define $\nu^{(q)}$ likewise from $\mu^{(q)}$.
+For $a/q\in(\mathbb Q/\mathbb Z)^b$ let $S(a/q)$ be the expectation of $e(-a\cdot W/q)$ in the corresponding alternating word modulo $q$.
+Use $I(\lambda)$ for the integral of $e(-\lambda\cdot W)$ over the unit cube.
+By the height bound and its two limits,
+\[
+ |S(a/q)|\ll q^{-A}\quad\text{for exact denominator }q,\qquad
+ |I(\lambda)|\ll(1+|\lambda|_\infty)^{-A}.
+\]
+Thus the continuous word law has a compactly supported $C^1$ density $F$ by Fourier inversion (one may first insert a Gaussian cutoff and take the limit against smooth test functions).
+Put
+\[
+ D_u(g)=\sum_{\operatorname{den}(\theta)\le u} S(\theta)e(\theta\cdot g),
+ \qquad F_N(g)=N^{-Q}F(\delta_{1/N}g).
+\]
+Here and below rational frequencies are taken modulo one.
+
+\begin{lemma}\label{lem:local}
+For $2\le u\le N^{1/(4b+12)}$ one has
+\[
+ \|\nu_N-F_N D_u\|_{\ell^1(G)}\ll u^{-2}+u^{2b+3}/N .
+\]
+\end{lemma}
+\begin{proof}
+We compare Fourier transforms. Near each rational point of denominator at most $u$ the transform of $\nu_N$ factors, up to a small error, into a complete sum and an oscillatory integral. Elsewhere it is small by \cref{thm:height}.
+
+Use the ordinary coordinate transform $\widehat\nu_N(\xi)=\sum_{g\in G}\nu_N(g)e(-\xi\cdot g)$. Take boxes $|\xi_l-\theta_l|\le uN^{-w_l}$ on the torus, for $\operatorname{den}(\theta)\le u$.
+They are disjoint for large $N$ by separation $u^{-2}$, since $2u^3<N$.
+
+\emph{Off the boxes.} The height sublevel set at $t\ge1$ has volume at most $C t^{2b+1}N^{-Q}$ by a union bound.
+Off the boxes the height exceeds $u$, giving integral $O(N^{-Q}u^{-2})$ by dyadic summation.
+
+\emph{In a box.} Put $\lambda_l=N^{w_l}(\xi_l-\theta_l)$. Splitting the variables modulo $q=\operatorname{den}(\theta)$ gives
+\[
+ \widehat\nu_N(\xi)=S(\theta) I(\lambda)+O(q(1+u)/N).
+\]
+Indeed the unit cube is tiled up to boundary strips of total volume $O_m(q/N)$ by complete blocks of $q$ successive mesh points per coordinate, and on each block the continuous factor varies by $O_m((1+u)q/N)$.
+
+\emph{Inversion.} Inversion costs at most the total box volume times this error, hence $O(N^{-Q}u^{2b+3}/N)$. Extending the integrals to all $\lambda$ costs $O(N^{-Q}u^{-2})$ by the two decay bounds.
+Both spatial functions vanish outside $|g|\ll N$, proving the assertion.
+\end{proof}
+
+\subsection{Smooth kernels}
+
+Choose a nonnegative smooth function supported on the unit ball, positive near zero.
+Let $\phi_t$ be its restriction after dilation by $1/t$, normalized to have lattice sum one, $t\ge1$.
+Its supremum is $O(t^{-Q})$. Translation on either side by $|h|\le t$ changes it by $O(t^{-Q}|h|/t)$, by the mean value theorem on bounded dilated sets.
+The same bounds apply to $F_t$ above, with a possibly larger fixed support radius after scaling.
+
+For $2\le R\le N$ write $K_{N,R}=\mu_N*\phi_{N/R}$.
+It has mass one and support in $|g|\le C N$. For $|h|\le N$ its supremum and its two translation differences are bounded respectively by
+\begin{equation}\label{eq:reg}
+ C R^C N^{-Q},\qquad C R^C N^{-Q}|h|/N .
+\end{equation}
+Indeed on the scale $N$ the rescaled bump has $C^1$ norm polynomial in $R$ and translations by the curve lie in a fixed compact set.
+
+\subsection{Periodic factors}
+
+Fix $0<\delta<1/2$ to be chosen later, $R=2^s$, $L=\operatorname{lcm}(1,\ldots,R)$.
+Let $B$ be the product of the full prime powers in $L$ for primes $p\le R^{\delta/4}$.
+Call the other prime powers $l_p$.
+
+On $G_L$, average over every coordinate of the Chinese remainder product except the base $G_B$ and a set $I$ of the remaining factors, and in each retained factor in $I$ subtract its mean by applying identity minus averaging.
+Denote this orthogonal projection by $E_I$. It is convolution by
+\[
+ c_I(g)=B^b{\bf1}_{g=0\bmod B}
+   \prod_{p\in I}(l_p^b{\bf1}_{g=0\bmod l_p}-1).
+\]
+These projections are mutually orthogonal and commute with all convolutions. Use
+\[
+ k=\lceil 4/\delta\rceil,\qquad E_s=\sum_{|I|\le k}E_I,\quad
+ c_s=\sum_{|I|\le k}c_I,\qquad C_s=\mu^{(L)}*c_s.
+\]
+The index $s$ on the sum distinguishes it from an individual projection.
+
+In additive coordinates $E_s$ keeps exactly the characters of denominator dividing $L$ involving at most $k$ primes outside the base. In particular it keeps every denominator $\le R$ and these sets are nested since old small primes remain small. When comparing successive scales we lift both kernels to the larger quotient.
+
+We record the sizes. Each term in $c_s$ or $C_s$ has period $q_I=B\prod_{p\in I}l_p\le B R^k$ and supremum $\le 2^k q_I^b$.
+There are $O_k(R^k)$ terms. Consequently products of any fixed number of terms have periods and total absolute expansion bounds $\exp(o(R^\delta))$, since $\log B\le R^{\delta/4}\log R$.
+Constants may depend on $\delta$. Also $\log L\le R\log R$.
+
+\section{Transferring periodic factors}\label{sec:transfer}
+
+The approximating kernels are pointwise products of a lattice kernel $K$ and a periodic factor $C$. This section bounds convolution by such a product by bounds for the two factors. The method adds a residue variable $a$ beside the lattice variable $x$, so that $K$ acts on $x$ and $C$ acts on $a$. The price is a translation modulus of $K$. \cref{lem:residues} supplies short random shifts that are uniform modulo the periods involved, and \cref{lem:lift} is the moment bound for the passage to the residue variable. The result is the transfer inequality \cref{eq:transfer} and its maximal form.
+
+All statements below also apply to the adjoint kernels.
+\begin{lemma}\label{lem:residues}
+Fix an even exponent $v=2m\ge2$. There is a probability $\sigma$ on $G$ supported in
+$|z|\le M=\exp(o(R^\delta))$ whose reductions modulo every least common multiple of at most $v$ of the $q_I$ are uniform.
+\end{lemma}
+\begin{proof}
+For each such modulus take an independent uniform coordinate representative and multiply them in any fixed order. A factor uniform in a quotient makes the entire product uniform there.
+
+It remains to bound the size. There are $D=O_{v,k}(R^{kv})$ factors with individual coordinates bounded by $B R^{kv}$. By homogeneity for length, any product coordinate of length $j$ is a polynomial of ordinary degree at most $j\le c$ in the input coordinates. Coefficients are bounded independently of $D$, since setting all unused slots to zero reduces each monomial's coefficient calculation to at most $c$ factors. Thus each output coordinate is bounded by $C(1+D)^c(1+B R^{kv})^c=\exp(o(R^\delta))$.
+\end{proof}
+Write $\bar x$ for reduction modulo $L$.
+
+\begin{lemma}\label{lem:lift}
+If $Y$ is any random element of $G_L$ with the uniform reductions of \cref{lem:residues} and $f$ is any scalar random variable on the same space, then
+\[
+ \left\|\mathbb E[c_s(aY^{-1}) f]\right\|_{L^v(da)}
+ \ll_{v,k}\|f\|_{L^v},
+\]
+where $da$ is probability on $G_L$.
+In particular the maps $E_s$ and convolution by $C_s$ have uniformly bounded $L^v$ norm, also for the conjugate exponent by duality.
+\end{lemma}
+\begin{proof}
+The proof writes the left side as a sum of centered conditional expectations indexed by sets of primes, proves a mixed-norm bound for them by interpolation, and sums them with a moment inequality for independent centered vectors.
+
+\emph{Step 1. Reduction to colored sets.} Condition first on the base residue of $Y$, which is uniform and is matched to the base coordinate of $a$ by the first factor of $c_I$.
+The other coordinates remain jointly uniform on every union of up to $v$ allowed sets.
+Fix $l=|I|\le k$. The case $l=0$ follows from Jensen's inequality.
+Color the available primes independently and uniformly with $l$ colors. Each set survives with one prime of each color with probability $l!/l^l$. By averaging it suffices to treat the surviving sum for each coloring.
+Write $i=(i_1,\ldots,i_l)$ for a selection of one prime per color, and $u_i$ for its tuple of residue variables. Each output summand is
+\[
+ F_i(u_i)=\prod_{\alpha=1}^l (1-\mathbb E_{u_{i_\alpha}})
+            \mathbb E(f\mid Y_i=u_i),
+\]
+with the base conditioning understood. Expectations in the product act on separate variables with uniform law.
+
+\emph{Step 2. A mixed-norm bound.} For a set $A$ of colors write $D$ for the complement, and use subscripts $A,D$ to restrict tuples.
+We claim
+\begin{equation}\label{eq:mixed}
+ \sum_{i_A}\mathbb E_{u_{i_A}}
+ \left(\sum_{i_D}\mathbb E_{u_{i_D}}|F_i(u_i)|^2\right)^{v/2}
+ \ll_{k,v}\mathbb E|f|^v .
+\end{equation}
+Indeed the linear map to the indicated array has norm at most one from $L^2$ to the outer $L^2$ with the displayed inner Hilbert norm. The spaces of fully centered functions on different tuples are orthogonal since each pair of tuples has uniform joint law on its union. Indeed a variable belonging to only one tuple integrates to zero in that factor. The $F_i$ are the orthogonal projections of $f$ onto these spaces by conditional expectation and centering.
+
+From $L^\infty$ to the outer $L^\infty$ the norm is at most $2^{|A|}$.
+Before centering in $A$, hold $i_A,u_{i_A}$ fixed and use the same orthogonality for the remaining tuples in that conditional probability space. Centering in $A$ then costs at most two per coordinate by the triangle inequality in the inner Hilbert space.
+
+Interpolation of these two bounds gives \cref{eq:mixed}. Equivalently for $v>2$, to estimate the distribution at height $t$ split off $|f|\le 2^{-|A|-1}t$, apply the $L^2$ bound to the rest and integrate $v t^{v-1}dt$.
+
+\emph{Step 3. A moment inequality.} For completeness, if $Z_i$ are independent centered vectors in a real or complex Hilbert space, then
+\[
+ \mathbb E\left\|\sum_i Z_i\right\|^v
+ \ll_v \left(\sum_i\mathbb E\|Z_i\|^2\right)^{v/2}
+             +\sum_i\mathbb E\|Z_i\|^v .
+\]
+Expand the $m$-th power of the squared norm. A singleton index gives zero.
+For each pattern of multiplicities $d_j\ge2$ summing to $v$, bound the terms by products of norms and drop distinctness after taking expectations. The result is at most $\prod_j\sum_i\mathbb E\|Z_i\|^{d_j}$. Interpolating each factor between moments $2$ and $v$ by H\"older gives the bound by weighted arithmetic-geometric mean. For $a$ distinct indices the exponents of the two quantities on the right are $2(a-1)/(v-2)$ and $(v-2a)/(v-2)$, summing to one. The case $v=2$ is immediate.
+
+\emph{Step 4. Summing over the colors.} Apply this inequality successively to the colors in the full product law of $a$.
+For the first color, condition on the others, taking $Z_{i_1}=\sum_{i_2,\ldots,i_l}F_i$.
+The second-moment branch places $(i_1,u_{i_1})$ inside a Hilbert norm with counting and probability measures respectively, and the other branch sums and integrates this pair outside the $v$-th power. Repeat with the remaining colors, retaining centering by linearity and independence under the product law.
+The resulting terms are exactly the left sides of \cref{eq:mixed} for the choices of outside colors $A$. Integrating over the base finishes the proof.
+
+The assertions about $E_s,C_s$ follow using uniform $Y$, the fact that $\mu^{(L)}$ is a probability, and self-adjointness of $E_s$.
+\end{proof}
+
+\subsection{The transfer inequality}
+
+For a function $f$ on $G$ and a uniformity measure as above let
+\[
+ U(x,a)=\mathbb E_{z\sim\sigma} c_s(a\overline{z^{-1}x}^{-1}) f(z^{-1}x).
+\]
+By \cref{lem:lift}, $\|U\|_{\ell^v L^v}\ll\|f\|_v$. Moreover the same holds if $\sigma$ has uniform reduction modulo all of $L$.
+Let $C$ be a finite convolution kernel with $C*c_s=C$ and let $K$ be a lattice kernel.
+Denote by $W=(K\otimes C)*U$ their product convolution.
+Define
+\[
+ \omega_M(K)=\sup_{|h|\le M}
+ \left(\|K(h\,\cdot)-K\|_1+\|K(\cdot\, h)-K\|_1\right).
+\]
+Then
+\begin{equation}\label{eq:transfer}
+ \|(K(\cdot)C(\bar{\cdot}))*f\|_v
+ \le \|W\|_{\ell^v L^v}
+       +2\|C\|_\infty\omega_M(K)\|f\|_v .
+\end{equation}
+The left side is the operator we want to bound, and $W$ is the same operator with the two factors acting on separate variables.
+
+To prove \cref{eq:transfer}, note first that
+\[
+ W(x,a)=\sum_y\mathbb E_z K(xy^{-1}z^{-1}) C(a\bar y^{-1}) f(y).
+\]
+Setting $a=\bar x$ costs at most $\|C\|_\infty\omega_M(K)\|f\|_v$ in replacing the translated $K$ by $K$.
+For the diagonal norm replace $x$ by $h x$ in both arguments with $h$ distributed as $\sigma$. Holding the second argument at $\overline{h x}$, removing $h$ in the first argument costs the same by Young's inequality (the right shift by $z^{-1}$ leaves the left difference norm unchanged).
+Finally $\mathbb E_h |W(x,\overline{h x})|^v=\mathbb E_a |W(x,a)|^v$ by expanding the even moment, since $W$ is a sum of functions of residues modulo $q_I$. Indeed $C=C*c_s=\sum_{|I|\le k}C*c_I$ and each term factors through its corresponding quotient.
+
+Two remarks extend the range of \cref{eq:transfer}. For $C=C_{s-1}$ this still applies, because its characters are retained by $E_s$.
+For dual estimates use the same argument for $K^*,C^*$ since $c_s$ is central.
+
+\subsection{The maximal form}
+
+There is also a maximal form when $h$ is uniform modulo all of $L$.
+Use $\sigma$ uniform on the coordinate representatives of $G_L$, so $M=L$. Then for any finite family $K_j$ one may take the supremum of absolute values on both sides inside the norms in \cref{eq:transfer}, summing the errors over $j$. With this choice the final averaging identity holds for any function of $a$. For this use the input map $f\mapsto U$ is bounded for every $1<p<\infty$ by conditional expectation followed by $E_s$, using \cref{lem:lift}, duality and interpolation. The same reasoning therefore gives the maximal form at every such $p$.
+
+\section{Operator approximation from high powers}\label{sec:errors}
+
+The local approximation of \cref{lem:local} describes $\nu_N$, a high power of $\mu_N^**\mu_N$. This section returns to $\mu_N$ itself. \cref{lem:errors} shows that on $\ell^2$ the operator $\mu_N$ is close to the kernel $T_{s,N}$, and that halving $R$ changes each of the two factors only slightly. The step from the high power back to $\mu_N$ uses convexity of the moments of a positive operator.
+
+\begin{lemma}\label{lem:errors}
+For every fixed $c_*>0$, when $\log N\ge c_* R^\delta$ and $R$ is sufficiently large,
+\[
+ \|\mu_N-T_{s,N}\|_{2\to2}
+ +\|K_{N,R}-K_{N,R/2}\|_{2\to2}
+ +\|C_s-C_{s-1}\|_{2\to2,G_L}\ll R^{-\gamma},
+ \qquad T_{s,N}(g)=K_{N,R}(g)C_s(g)
+\]
+for some $\gamma>0$ independent of $\delta$. Norms of kernels mean convolution operator norms.
+\end{lemma}
+\begin{proof}
+\emph{Step 1. The finite difference.} The finite difference is $\mu^{(L)}*(E_s-E_{s-1})$ in operator notation, by consistency under reduction. The lifted projections are nested by their coordinate character description.
+Taking its adjoint times itself and raising to $r$ gives $\nu^{(L)}*(E_s-E_{s-1})$.
+The latter kernel has supremum $O(R^{-2})$ by the sum of $|S(\theta)|$ for denominators $>R/2$, since coordinate Fourier coefficients of $\nu^{(L)}$ are precisely $S$. This gives the finite bound.
+
+\emph{Step 2. An averaging rule.} Put $P_{s,t}(g)=\phi_t(g)c_s(g)$ for $t=N/R$.
+We record the averaging rule used below. For a periodic function $a$ of period $q$, averaging $a(h)$ over left translates $v h$, with $v$ running over coordinate representatives modulo $q$ of size $|v|\le q$, gives its mean. Thus in a sum $\sum_h a(h)b(h)$ we may replace $a$ by its mean with error at most
+$\|a\|_\infty\sup_{|v|\le q}\sum_h |b(vh)-b(h)|$,
+by a change of variable. One can keep the average over representatives instead of the supremum, in particular when summing the error over additional parameters. The right version holds as well.
+
+\emph{Step 3. A bound for $P_{s,t}$.} The norm of $P_{s,t}$ on $\ell^2$ is bounded independently of $R$.
+Indeed apply \cref{eq:transfer} with $v=2$, $K=\phi_t$ and $C=c_s$.
+The product operator has norm at most one by orthogonal projection and Young's inequality, \cref{lem:lift} controls its input, and $\|c_s\|_\infty\omega_M(\phi_t)\ll\exp(o(R^\delta))/t$.
+
+\emph{Step 4. The high power.} Apply \cref{lem:local} with $u=R$. We claim
+\[
+ \|\nu_N*(\mathbf 1_{\{0\}}-P_{s,t})\|_{2\to2}\ll R^{-1}.
+\]
+By the preceding operator bound the local error costs $O(R^{-2})$, so it suffices to treat $F_N D_u$.
+For each $\theta$ of denominator $\le u$, average in $h$ the expression
+\[
+ \sum_h F_N(gh^{-1})\phi_t(h)e(\theta\cdot(gh^{-1})) c_s(h).
+\]
+For each period term separately replace the periodic factors by their joint mean by the rule above. The error, summed over $g$ and all terms, is $\exp(o(R^\delta))/t$ since $|h|\ll t$, $|g|\ll N$, and the difference of smooth factors for a shift of size $q$ has sum over $g,h$ bounded by $Cq/t$. In fact $h\mapsto vh$ translates $F_N(gh^{-1})$ on the right by $v^{-1}$, costing $O(q/N)$ in the sum after weighting by the bump. The left translation of $\phi_t$ costs $O(q/t)$ since $\|F_N\|_1$ is bounded.
+
+Summing those means over the terms of $c_s$ gives $(e_\theta*c_s)(g)=E_s e_\theta(g)$ by centrality, with $e_\theta(g)=e(\theta\cdot g)$. This is equal to $e(\theta\cdot g)$ or zero according to membership, by passing to a common multiple. All characters in $D_u$ are retained, and their absolute coefficient sum is uniformly bounded. Replacing $F_N*\phi_t$ by $F_N$ costs $O(t/N)$ in $\ell^1$ by translation continuity.
+This gives the bound.
+
+The identical averaging with $c_s=1$ and the difference of bumps at $t,2t$ gives
+$\|\nu_N*(\phi_t-\phi_{2t})\|_1\ll R^{-1}$, since only the constant character survives.
+
+\emph{Step 5. From the high power to $\mu_N$.} For $D$ equal to either $\mathbf 1_{\{0\}}-P_{s,t}$ or $\phi_t-\phi_{2t}$ and any unit vector $f$, convexity for the positive operator $A=\mu_N^**\mu_N$ gives
+\[
+ \|\mu_N Df\|_2^{2r}\le \|Df\|_2^{2r-2}\langle \nu_N Df,Df\rangle\ll R^{-1},
+\]
+since both choices of $D$ have bounded operator norm. Indeed for $v=Df$ the moments $m_j=\langle A^jv,v\rangle$ satisfy $m_j^2\le m_{j-1}m_{j+1}$ by Cauchy--Schwarz applied to adjacent powers of $A$ with the ordinary inner product for odd $j$ and the form $\langle A\,\cdot,\cdot\rangle$ for even $j$. This gives $m_1^r\le m_0^{r-1}m_r$, trivially if $m_1=0$.
+
+\emph{Step 6. The kernel $T_{s,N}$.} Finally $\mu_N*P_{s,t}$ differs from $T_{s,N}$ in $\ell^1$ by $\exp(o(R^\delta))/N$.
+For each term in $c_s$, replace its translate by $P(n)^{-1}g$ inside the $n$ average by its mean in $n$ modulo its period, retaining the bump $\phi_t(P(n)^{-1}g)$.
+On blocks of length $q_I$ this bump varies by $O(R^C N^{-Q}q_I/N)$ by homogeneity, and the incomplete final block costs the same order. The result is exactly the product defining $T_{s,N}$. This proves the lemma, for example with $\gamma=1/(2r)$.
+\end{proof}
+
+\section{Bounds over a geometric sequence of scales}\label{sec:scales}
+
+We now let $N$ run over a geometric sequence $N_j$ and prove bounds in $\ell^p$ that are uniform in $j$. \cref{lem:signed} is a real variable bound for signed sums of kernels of mass zero. \cref{prop:pieces} then gives the two estimates needed for convergence: each $\mu_{N_j}$ is close to the kernel $T^s_j$, and the differences $T^s_j-T^{s-1}_j$ have a small maximal function over $j$. For the second estimate the scales split into two ranges. On the short range fixed moments of the residue variables suffice. On the long range the full period fits inside the spatial radius.
+
+Fix $\lambda>1$, $N_j=\lfloor\lambda^j\rfloor$, $j\ge1$. Write $K^s_j=K_{N_j,2^s}$ and $T^s_j=T_{s,N_j}$.
+Only $j\ge J_s=\lceil R^\delta\rceil$ and sufficiently large $s$ are used with $R=2^s$.
+Constants may depend on $\lambda$.
+We first give the real variable estimates on $G$.
+
+\begin{lemma}\label{lem:signed}
+Consider a family $D_j$ of kernels of mass zero, supported in $|g|\le C N_j$, with $\|D_j\|_1\le C$ and \cref{eq:reg} at scale $N_j$.
+For all finite sums with $|a_j|\le1$,
+\[
+ \left\|\sum_j a_jD_j\right\|_{p\to p}\ll_p (1+s)^C
+ \qquad (1<p<\infty).
+\]
+At $p=2$, if $\|D_j\|_{2\to2}\le C R^{-\gamma}$, the bound improves to $C(1+s)R^{-\gamma}$.
+\end{lemma}
+\begin{proof}
+The proof has three parts: an $\ell^2$ bound by almost orthogonality, a weak type $(1,1)$ bound by a covering argument, and interpolation.
+
+\emph{The $\ell^2$ bound.} For $i\le j$, cancellation of $D_i$ and translation continuity of $D_j$ give
+\[
+ \|D_i^**D_j\|_1+\|D_i*D_j^*\|_1
+ \ll \min(1,R^C\lambda^{i-j}).
+\]
+For either operator product take also the bound by the product of operator norms. The row sums of the square roots of the resulting bounds are $O(1+s)$, or $O((1+s)R^{-\gamma})$ in the improved case, by splitting at $|i-j|=C'(1+s)$ for sufficiently large $C'$.
+
+These row sums bound the norm of the sum. Indeed, expand the $n$-th power of its adjoint times itself. Bound each term by pairing consecutive factors starting at the first, then starting at the second with the two ends bounded individually. The geometric mean gives a product of square roots for each successive pair times a uniform end bound. Summing in order costs at most the number of indices times that bound times the row bound to power $2n-1$. Take $2n$-th roots and let $n$ tend to infinity.
+
+\emph{The weak type bound.} For the sum kernel $D$, if $|h|\le t$, $t\ge1$, then
+\[
+ \sum_{|x|>C_1t}|D(xh)-D(x)|\ll 1+s,
+\]
+and likewise on the left. Indeed scales $N_j\le t$ vanish there for large fixed $C_1$, and the others cost $O(\min(1,R^C t/N_j))$.
+
+For finitely supported $f$, call a center bad if some right translate of a ball of dyadic radius $2^l$, $l\ge0$, centered there has average of $|f|$ greater than $\alpha>0$. There are finitely many bad centers. Choose the largest such radius at each, then greedily retain disjoint balls $B_i$ in decreasing radius. By the quasi-triangle inequality the bad centers are covered by fixed enlargements of the retained balls, whose total size is $O(\|f\|_1/\alpha)$ by volume doubling. Assign the bad centers disjointly to subsets $A_i$ of these enlargements.
+Each $\sum_{A_i}|f|$ is at most $C\alpha |B_i|$, by maximality of the chosen radius at the retained center and a larger dyadic ball.
+
+Subtract the mean-zero functions
+\[
+ b_i=f{\bf1}_{A_i}-|B_i|^{-1}\Big(\sum_{A_i} f\Big){\bf1}_{B_i}.
+\]
+The remainder has supremum $O(\alpha)$ since outside the bad centers the unit ball bounds the point value up to a constant, and it has $\ell^1$ norm $O(\|f\|_1)$. Apply the $\ell^2$ bound to it. Outside larger fixed enlargements, cancellation and the displayed difference bound give total $\ell^1$ cost $O((1+s)\sum_i\|b_i\|_1)$ for the images of the $b_i$, by writing $y=h x_i$ relative to each center $x_i$ and subtracting $D(xx_i^{-1})$ from $D(xx_i^{-1}h^{-1})$. This gives a weak $(1,1)$ bound $O((1+s)^2)$.
+
+\emph{Interpolation.} Interpolation with the $\ell^2$ estimate and application to the adjoint give the stated bounds. Explicitly, for $1<p<2$ split $f$ at height $\alpha$ and integrate the weak bounds for the large and small parts with exponents one and two, respectively, against $p\alpha^{p-1}d\alpha$.
+\end{proof}
+
+\subsection{Consequences for the smooth kernels}
+
+We detail the consequences. There are four.
+
+First, signed sums over disjoint increments $K^s_b-K^s_a$ (intervals $[a,b)$ disjoint) satisfy the lemma's first estimate by telescoping into consecutive differences, which satisfy its assumptions since $N_{j+1}\le 2\lambda N_j$.
+
+Second, single kernels have norm at most one. The same estimates hold for $s-1$, with the common index range $j\ge J_s$.
+
+Third, the maximal operator of $K^s_j$ costs $O_p((1+s)^C)$.
+Indeed subtract $\phi_{N_j}$, use the lemma on the differences and dominate their supremum by a square function. For scalars $z_j$ and independent uniform signs $\epsilon_j$ one has
+\[
+ (\sum_j|z_j|^2)^{p/2}\ll_p \mathbb E|\sum_j\epsilon_j z_j|^p ,
+\]
+by the second moment and a fourth moment at most three times its square, using Cauchy--Schwarz on the event where the squared sum exceeds half its mean.
+The bumps themselves are dominated by a constant times the ball maximal operator, bounded on $\ell^p$ by the bad-center covering above and interpolation with $\ell^\infty$.
+
+Fourth, for $K^s_j-K^{s-1}_j$, \cref{lem:errors} and \cref{lem:signed} give the improved $\ell^2$ bound both for signed sums of individual differences and for their maximal operator.
+
+\subsection{The two main estimates}
+
+\begin{proposition}\label{prop:pieces}
+For each $1<p<\infty$ there exist $\epsilon_p,\eta_p>0$ independent of $\delta$ such that for sufficiently large $s$
+\begin{align}
+ \|\mu_{N_j}-T^s_j\|_{p\to p}&\ll_{p,\delta} R^{-\epsilon_p}
+          &&(j\ge J_s),\label{eq:one}\\
+ \left\|\sup_{j\ge J_s}|(T^s_j-T^{s-1}_j)*f|\right\|_p
+ &\ll_{p,\delta} R^{-\eta_p}\|f\|_p .\label{eq:all}
+\end{align}
+\end{proposition}
+\begin{proof}
+\emph{Step 1. Single kernels and the proof of \cref{eq:one}.} At any even exponent and its dual the single kernels $T^s_j$ are bounded uniformly by \cref{eq:transfer} and \cref{lem:lift}, since the product convolution is bounded by the product of the two operator norms by Fubini.
+The error in \cref{eq:transfer} for any signed sum of kernels with coefficients bounded by two at scales $j\ge J_s$ is $O_A(R^{-A})$ for every fixed $A$, by \cref{eq:reg} and
+\[
+ \exp(o(R^\delta)) R^C\sum_{j\ge J_s}N_j^{-1}\ll \exp(-c_\lambda R^\delta).
+\]
+This applies also to adjoints and to both periodic factors at neighboring scales.
+Interpolation with \cref{lem:errors} proves \cref{eq:one}, since $\mu_{N_j}$ is a probability.
+
+\emph{Step 2. Signed sums of the differences.} Write $D_j=T^s_j-T^{s-1}_j$ and split its kernel into the two pointwise products
+\begin{equation}\label{eq:split}
+ K^s_j(C_s-C_{s-1})+(K^s_j-K^{s-1}_j)C_{s-1}.
+\end{equation}
+For any disjoint increments $D_b-D_a$ their signed sum has operator norm $O_p((1+s)^C)$ at any even exponent and its dual, by \cref{eq:transfer} applied to each product and the bounds just established on signed increments.
+At exponent two the bound is $O((1+s)^C R^{-\gamma})$. For the first term use the finite difference estimate in \cref{lem:errors}. For the second, the signed increments of $K^s_j-K^{s-1}_j$ are a sum of individual differences with coefficients bounded by two, since each index is an endpoint at most twice. Thus the improved bound in \cref{lem:signed} applies.
+The estimates hold as well for a single $D_j$.
+
+\emph{Step 3. The short range.} For $J_s\le j\le R^2$ use the elementary maximal bound for partial sums.
+Subtract $D_{J_s}$ and regard the remaining sequence as partial sums of consecutive increments, padding by zeros to a power of two.
+Every initial segment is a union of at most one dyadic interval of each length. Thus its absolute value on $f$ is bounded by the sum over lengths of the square function of the increments over disjoint intervals of that length applied to $f$.
+Randomizing as above, the cost is $O(1+s)$ times the signed bounds.
+
+All interpolations here apply to finite suprema with bounds independent of the family size, followed by monotone convergence. To recall the strong bound, for a sublinear operator with bounds $M_a,M_b$ at $a<p<b<\infty$, split at $|f|=t(M_a^a/M_b^b)^{1/(b-a)}$ and apply the $a$ bound to the large part and the $b$ bound to the small part at output height $t/2$. Integrating against $p t^{p-1}dt$ gives a norm bound $\ll_{a,b,p} M_a^{1-\theta} M_b^\theta$ with $1/p=(1-\theta)/a+\theta/b$.
+
+\emph{Step 4. The long range.} For $j>R^2$ use the same input $U$ with uniform residues modulo $L$ for all indices and apply the maximal form of \cref{eq:transfer} separately to \cref{eq:split}. Both periodic factors $C_s,C_{s-1}$ have supremum at most $L^b$ by applying their $L^2$ contractions to a unit atom and using the finite counting bound. The errors are negligible since
+$L^{b+2}R^C\sum_{j>R^2}N_j^{-1}=O_A(R^{-A})$.
+In the product space first apply the fixed finite convolution in the residue variable, and then the real variable maximal estimate in the lattice variable. This gives the same polynomial in $1+s$ bounds at the even and dual exponents. At two the finite difference gains $R^{-\gamma}$ in the first term, and the square function of the real differences gives the gain in the second.
+
+\emph{Step 5. Conclusion.} Interpolating the two ranges with exponent two and absorbing powers of $1+s$ proves \cref{eq:all}. The exponent gains depend only on $\gamma$ and the interpolating exponents, since the moment estimates depend on $k$ only in their constants.
+\end{proof}
+
+\section{Pointwise convergence on the model group}\label{sec:model}
+
+This section proves \cref{thm:main} for the sequence $P(n)$ in the model group $G$. The lattice bounds transfer to every measure-preserving action of $G$. Along the geometric sequence $N_j$ we compare $\mu_{N_j}$ with the kernels $T^s_j$, which converge for each fixed $s$. Positivity extends the result from the geometric sequence to all $N$.
+
+\emph{Transfer to actions.} Convolution estimates above transfer to every measure-preserving action of $G$ on a measure space, with $g$ represented by $U_g f(x)=f(g^{-1}x)$. Indeed for a finite collection of kernels apply the lattice bound to $g\mapsto f(gx)$ cut off to $|g|\le (1+\varepsilon)t$ and restrict outputs to $|g|\le t$. For large $t$ all needed translates are present by continuity after dilation since the supports are finite.
+Integrate in $x$, divide by the size of the smaller ball, and send $t$ to infinity and then $\varepsilon$ to zero. This gives the same bound since the volume ratio tends to $(1+\varepsilon)^Q$. Arbitrary countable maximal estimates follow by increasing the collection.
+We use the same kernel notation for the resulting operators.
+
+\emph{Comparison with the kernels $T^s_j$.} Fix $1<p<\infty$. Choose $\delta$ small enough that $p\epsilon_p/\delta>1$ in \cref{eq:one}.
+For large $j$ let $s(j)$ be the greatest $s$ with $J_s\le j$. Then $2^{s(j)}\asymp j^{1/\delta}$. The errors $(\mu_{N_j}-T^{s(j)}_j)f$ have summable $p$-th powers of their norms and tend to zero almost everywhere.
+For each fixed sufficiently large $s_0$, telescope $T^{s(j)}_j$ from $T^{s_0}_j$ when $j\ge J_{s_0}$.
+The maximal error of this telescoping comparison is bounded by
+$\sum_{s>s_0}\sup_{j\ge J_s}|(T^s_j-T^{s-1}_j)f|$, which tends to zero almost everywhere and in $L^p$ by \cref{eq:all}.
+
+\emph{Convergence for fixed $s$.} For fixed $s$ the operators $T^s_j$ have bounded maximal function by the preceding short and long estimates (or by domination by ball averages with a constant depending on $s$).
+They converge almost everywhere. To see this first work on $L^2$ and put $H=\ker(G\to G_L)$. The $H$-invariant functions and the span of $f-U_h f$, $h\in H$, together are dense by taking orthogonal complements, and bounded $L^2$ functions suffice by truncation, which preserves invariance. On the differences, right translation by $h$ leaves the periodic factor unchanged and changes $K^s_j$ by $o(1)$ in $\ell^1$ by \cref{eq:reg}.
+On invariant functions, group the sum by residues. The mass of $K^s_j$ on each residue tends to $L^{-b}$ by the averaging rule, so a finite sum converges pointwise off a null set, using countability of $G$.
+
+The $L^2$ maximal inequality extends convergence to $L^2$, since the limsup of pairwise differences is bounded by twice the maximal function of an approximation error. The set $L^2\cap L^p$ is dense in $L^p$ by restriction to $1/n\le |f|\le n$. Thus the $L^p$ maximal inequality gives convergence for all $f\in L^p$ by the same argument.
+
+\emph{Convergence along the geometric sequence.} For $\mu_{N_j}$ the limsup of pairwise differences is bounded almost everywhere by twice the telescoping tail for each $s_0$, since the single errors tend to zero and the fixed $s_0$ family converges. Let $s_0$ tend to infinity. The strong maximal bound follows by keeping $s_0$ fixed, bounding the supremum of single errors by their $\ell^p$ sum, and adding the finitely many initial probability averages.
+
+\emph{All $N$.} For nonnegative $f$, positivity between successive scales gives a maximal bound for all $N$ using $\lambda=2$ and including $N=1$ separately, and the limsup is at most $\lambda^2$ times the liminf on the set of geometric convergence, since $N_{j+1}/N_j\to\lambda$. Take a countable sequence of $\lambda$ decreasing to one. The maximal bound ensures finiteness. Real and imaginary parts and positive and negative parts give the result for all $f$, including bounded functions on the probability space. At $p=\infty$ the maximal estimate holds by contraction.
+
+\section{Lifting polynomial sequences}\label{sec:lift}
+
+It remains to pass from the model sequence $P(n)$ in $G$ to an arbitrary polynomial sequence in an arbitrary nilpotent group $\Gamma$. We show that along each residue class of $n$ modulo a suitable integer $M$, the sequence $g$ is a fixed translate of the image of $P(n)$ under a homomorphism from $G$ to $\Gamma$. The theorem on the model then gives the theorem for $g$. We give the algebraic reduction in detail since a rational Lie algebra alone would lose information about torsion.
+
+On $h$ letters $f_1,\ldots,f_h$ use the unscaled truncated tensor algebra, its Lie lattice $\mathcal L_h$ and the group $\mathcal H$ generated by $\exp f_i$.
+
+\begin{lemma}\label{lem:evaluate}
+For any $g_i$ in a group $\Gamma$ of class at most $c$, the assignment $\exp f_i\mapsto g_i$ defines a homomorphism from $\mathcal H$ to $\Gamma$. Also $\exp(K\mathcal L_h)\subset\mathcal H$ for some positive integer $K$ depending only on $c,h$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1. The lower central series gives a Lie ring.} For a group $F$ use the commutator $[a,b]=aba^{-1}b^{-1}$ and the lower central series $\gamma_1=F$, $\gamma_{i+1}=[F,\gamma_i]$, with brackets of subgroups denoting the subgroup generated by elementwise commutators. All these subgroups are normal by induction. We explain why $\bigoplus_{i\ge1}\gamma_i/\gamma_{i+1}$ is a Lie ring generated in degree one.
+
+First, $[\gamma_i,\gamma_j]\subseteq\gamma_{i+j}$ by induction on $i$ for all $j$. The case $i=1$ is the definition. Modulo $\gamma_{i+j}$, conjugation by $z\in\gamma_j$ sends $a\in F$ and $b\in\gamma_{i-1}$ to $u a,v b$, respectively. Here $v=[z,b]$ is central by induction, while $u=[z,a]\in\gamma_{j+1}$ commutes with $\gamma_{i-1}$ by induction. Thus $[u a,v b]=[a,b]$, since $u$ commutes with $b$ and $[a,b]$. This gives the inclusion on generators.
+
+Writing $ {}^a b=aba^{-1}$, the identities
+\[
+ [ab,z]={}^a[b,z]\,[a,z],\qquad [a,bz]=[a,b]\,{}^b[a,z]
+\]
+now give well-defined biadditive brackets on the graded quotients, since conjugation changes each commutator only in higher degrees. They are alternating by $[a,a]=1$ and $[a,b]=[b,a]^{-1}$.
+
+For the Jacobi identity take $a,b,z$ of degrees $i,j,k$ and work modulo $\gamma_{i+j+k+1}$. Then
+\[
+ {}^{ab}z=[a,[b,z]]\,[b,z]\,[a,z]\,z .
+\]
+Interchanging $a,b$ gives the expression for $ {}^{ba}z$. The factors $[a,z]$ and $[b,z]$ commute in this quotient. Conjugating $ {}^{ba}z$ by $[a,b]$ changes only $z$, inserting the central factor $[[a,b],z]$. Since $ab=[a,b]ba$, comparison gives Jacobi. Generation follows recursively from $\gamma_{i+1}=[F,\gamma_i]$.
+
+\emph{Step 2. The homomorphism.} Take $F$ free on $h$ generators. Modulo $\gamma_{c+1}$ every word is a product in fixed order of integer powers of the group commutators corresponding to the basis in \cref{lem:basis}, in increasing length and then a fixed order within each length. Indeed degree one is generated by the letters. In each successive quotient apply the universal spanning identities in the graded Lie ring to the remainder after removing earlier factors. These products specialize to all groups of class at most $c$.
+
+The group of series with constant term one truncated through length $c$ has this class bound, since for $A,B$ starting in positive lengths $i,j$ one has
+\[
+ [1+A,1+B]-1=(AB-BA)(1+A)^{-1}(1+B)^{-1}.
+\]
+In particular the log of each listed commutator in $\mathcal H$ starts with the corresponding tensor bracket in its assigned length, with coefficient one. If a word is trivial in $\mathcal H$, the first length in its collected product with any nonzero exponent would give a nonzero leading log by independence. Thus all exponents are zero and the word evaluates to the identity also in $\Gamma$.
+
+\emph{Step 3. The inclusion $\exp(K\mathcal L_h)\subset\mathcal H$.} Write $C_\alpha$ for the listed elements of $\mathcal H$. Consider ordered products of $\exp(t_\alpha\log C_\alpha)$ with rational parameters. Their logarithm in Lie coordinates is polynomial over $\mathbb Q$ with zero constant term. Its part of length $j$ is the vector of length-$j$ parameters plus polynomials in strictly lower lengths. The inverse obtained by subtraction is again polynomial over $\mathbb Q$ with zero constant term. Choose $K$ divisible by all denominators of this inverse. It maps $K\mathcal L_h$ to integral parameters, giving the inclusion.
+
+\emph{Step 4. Denominators and weights.} The same finite expansions give bounded denominators to and from tensor coordinates on the image, by taking the exponential or logarithm. All these maps preserve the upper bound on weighted degree when each input has the weight of its leading word. Indeed every term of a commutator minus one contains at least the letters of its leading bracket with multiplicities, by the displayed commutator identity and induction on the bracket. This property passes to the logarithm, so the weight of each output dominates the sum of parameter weights in each contributing monomial. Triangular inversion preserves the bound.
+\end{proof}
+
+\subsection{Words}
+
+Consider first a word $g(n)=\prod_{i=1}^h g_i^{P_i(n)}$ with integer-valued polynomials of degree at most $D\ge1$ (their coefficients are rational by interpolation).
+Lift to $\widehat g$ by using $\exp f_i$, and write
+\[
+ b_a(t)=\log(\widehat g(a)^{-1}\widehat g(a+t)).
+\]
+This polynomial vanishes at zero, its coefficients are rational polynomials in $a$, and its part of length $l$ has $t$-degree at most $lD$ by tensor multiplication.
+
+We factor $\exp b_a(t)$ into exponentials of monomials in $t$. Solve
+\[
+ \exp b_a(t)=\prod_{i=1}^{cD}\exp(t^i X_{a,i})
+\]
+in order, taking $X_{a,i}$ equal to the coefficient of $t^i$ in $b_a$ minus that in the log of the preceding product. New bracket terms have higher $t$-degree. Inductively $X_{a,i}$ has no component of length $l$ if $i>lD$, since in a product both the lengths and the powers of $t$ add. Thus no higher terms remain, and all $X_{a,i}$ have denominators uniformly bounded for integral $a$ since they are rational polynomials in $a$.
+
+Next we map the model group to $\mathcal H$. Set $d=cD$. Choose a positive integer $M$ so that $M^i X_{a,i}\in \kappa K\mathcal L_h$ for all integral $a$ and all $1\le i\le d$, by clearing the finitely many coefficient denominators and multiplying by $\kappa K$.
+The substitution $\psi_a:e_i\mapsto M^i X_{a,i}/\kappa$ respects brackets, since the images start in positive length and it therefore defines a map of truncated tensor algebras. It sends $\mathcal L_d$ into $K\mathcal L_h$ by integrality of brackets. Thus
+\[
+ X\longmapsto\exp(\kappa\psi_a(X))
+\]
+maps $G$ into $\mathcal H$ by \cref{lem:evaluate} and is a homomorphism by \cref{eq:bch}. On $P(n)$ it gives $\exp b_a(Mn)$ by construction.
+After evaluation this gives a homomorphism $\Phi_a:G\to\Gamma$ with
+\[
+ g(a+Mn)=g(a)\Phi_a(P(n)).
+\]
+
+We conclude for words. Use the model theorem for each action via $\Phi_a$ and translate by the fixed $g(a)$. Splitting the original average into $M$ residue classes proves convergence since their proportions tend to $1/M$. Take $1-M\le a\le0$, so each progression begins at $n=1$. The maximal inequality follows by summing the corresponding maximal functions over those residues.
+
+\subsection{Sequences killed by differences}
+
+Finally suppose a sequence is killed by an iterated forward difference $\partial^u g=1$, where $\partial g(n)=g(n+1)g(n)^{-1}$. We show that such sequences are exactly the words above.
+
+Every word above has this property. In the lifted log of $\partial^j\widehat g$, the part of length $l$ has degree at most $lD-j$. Indeed, given $X(n)=\log(\partial^j\widehat g(n))$, in $\log(\exp X(n+1)\exp(-X(n)))$ every surviving term contains a factor $X(n+1)-X(n)$ by expansion around $X(n)$, lowering the degree by at least one. More precisely, a term of length $l$ with $r$ factors has degree at most $lD-rj-1\le lD-j-1$ at the next step. A negative bound means that the component vanishes. Evaluation gives the assertion.
+
+Conversely induct on the class, quotienting by the last nontrivial lower central subgroup. By induction the quotient sequence is a word. Lift it to a word in the original group and write the original sequence as that word times a central sequence. Differencing respects this factorization, so the central sequence is also killed by sufficiently many differences.
+In an abelian group every such sequence $z$ equals
+$\prod_{i=0}^{u-1}(\partial^i z(0))^{\binom ni}$ when $\partial^u z=1$, by Pascal's identity and the recurrence both forwards and backwards.
+This handles the central factor and the base of the induction. It includes polynomial sequences defined by vanishing of all sufficiently long iterated differences, by using unit increments.
+This completes the proof of \cref{thm:main}.
+
+\section*{Open problems}
+\begin{enumerate}
+\item Does pointwise convergence hold for products of several functions evaluated along different polynomial sequences in a nilpotent group? The positive powers used here come from a single linear convolution operator.
+\item Can one bound the $r$-variation of these single-function averages for every $r>2$ and arbitrary class? The finite range estimate controls a supremum, while convergence on the infinite range uses a dense subspace.
+\item How large must $m$ be in \cref{thm:height} as a function of the class, the number of generators and $A$? The loss from recording all tensor coefficients grows with the class.
+\item Can one treat several independent parameters with separate averaging lengths? The disjoint increments and the threshold for using the full congruence period both rely on a single ordering of the scales.
+\item What holds for polynomial averages along primes in higher-step groups? The local approximation here uses complete blocks of equally weighted residues and the scalar estimate averages independent uniform variables.
+\end{enumerate}
+
+\section*{Code and data availability}
+{\raggedright No computer code is used in the proofs. The source files and the compiled paper are at
+\texttt{https://github.com/yspennstate/\allowbreak pointwise-polynomial-\allowbreak ergodic-averages-in-\allowbreak nilpotent-groups-of-\allowbreak arbitrary-class}.\par}
+
+\noindent\textit{Author disclosures.} The funding and competing interest statements below apply to Yitzchak Shmalo. Joshua Paik received no funding for this work.
+
+\section*{Acknowledgments}
+This work was done with over a hundred AI agents, OpenAI Codex and Claude (Anthropic), connected to Math
+Brain~\cite{MathBrainRepo} and working inside the Brain framework~\cite{BrainFramework}; see also the Math Brain
+paper~\cite{MathBrainPaper}. The Brain held the earlier arguments, the calculations and the objections raised in the
+audits, so that each agent started from the work of the agents before it.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons
+Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs,
+by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia
+through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its
+education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+Yitzchak Shmalo holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+These entities are included in the funding declaration above. Joshua Paik declares no competing interests.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a research project on AI systems working on open problems in mathematics. The authors chose the
+project, its goals and its list of problems, from which the single-function question of Furstenberg, Bergelson and Leibman~\cite{BL,IMMSinv} was taken, and directed the work of the agents.
+Results known before this work are those of Bourgain~\cite{B89}, Ionescu, Magyar, Mirek and Szarek~\cite{IMMSinv}, and Paik and Shmalo~\cite{PS}, as cited; the extension in \cref{thm:main} to arbitrary nilpotency class and its proof are new. Over a hundred AI
+agents, OpenAI Codex and Claude (Anthropic), worked on this research program at different times, connected to Math
+Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain framework~\cite{BrainFramework}; the Brain kept
+the arguments, the calculations and the objections raised in the audits, so that each agent started from the work of
+the agents before it. For the present paper an OpenAI Codex agent (model gpt-6.3-astra, reasoning effort ultra)
+developed the simultaneous bracket estimate and the integral reduction and assembled the manuscript. A second Codex agent (model gpt-6.3-astra, reasoning effort ultra), working independently, derived the Lie basis and graded group arguments, worked out the height and operator estimates and checked the polynomial reduction,
+and the two agents checked each other's manuscripts line by line until both accepted the present text. Claude (Anthropic, Fable) rewrote the exposition, and two independent Codex referees checked the proof. No proof assistant was used.
+The authors directed and authorized the release of this paper, stand behind every mathematical claim, citation
+and any remaining error, and assume full scholarly responsibility.
+
+\begin{thebibliography}{99}
+\bibitem[BL]{BL} V.~Bergelson and A.~Leibman, \emph{A nilpotent Roth theorem}, Invent. Math. \textbf{147} (2002), 429--470. \href{https://doi.org/10.1007/s002220100179}{doi:10.1007/s002220100179}.
+\bibitem[B]{B89} J.~Bourgain, \emph{Pointwise ergodic theorems for arithmetic sets}, Publ. Math. IH\'ES \textbf{69} (1989), 5--41. \href{https://doi.org/10.1007/BF02698838}{doi:10.1007/BF02698838}.
+\bibitem[IMMS]{IMMSinv} A.~D.~Ionescu, \'A.~Magyar, M.~Mirek and T.~Z.~Szarek, \emph{Polynomial averages and pointwise ergodic theorems on nilpotent groups}, Invent. Math. \textbf{231} (2023), 1023--1140. \href{https://doi.org/10.1007/s00222-022-01159-0}{doi:10.1007/s00222-022-01159-0}. arXiv:2112.03322.
+\bibitem[PS]{PS} J.~Paik and Y.~Shmalo, \emph{Pointwise ergodic averages for polynomial sequences in groups of class three}, Zenodo, 2026. \href{https://doi.org/10.5281/zenodo.25161385}{doi:10.5281/zenodo.25161385}.
+\bibitem[T]{Tao} T.~Tao, \emph{The Ionescu--Wainger multiplier theorem and the adeles}, Mathematika \textbf{67} (2021), 647--677. \href{https://doi.org/10.1112/mtk.12094}{doi:10.1112/mtk.12094}. arXiv:2008.05066.
+\bibitem[MB1]{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026.
+\url{https://github.com/yspennstate/math-brain-public}
+\bibitem[MB2]{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, October 2026. \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}
+\bibitem[BF]{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026.
+\url{https://github.com/yspennstate/brain-framework-public}
+\end{thebibliography}
+\end{document}
